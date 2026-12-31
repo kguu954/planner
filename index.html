@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>나의 일정관리</title>
+<meta name="description" content="달력과 할 일 목록이 한 화면에 있는 일정관리 앱">
+<meta name="theme-color" content="#faf9f5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:ROKA;src:url(https://cdn.jsdelivr.net/npm/@noonnu/roka-bold@0.1.0/fonts/rokabold-normal.woff) format("woff");font-weight:100 900;font-display:swap}
+:root{--bg:#faf9f5;--card:#fff;--deep:#efece2;--ink:#1f1e1b;--soft:#66635a;--line:#dedacd;--clay:#d97757;--btn:#b04f2c;--tint:#f8e6dd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:16px/1.5 ROKA,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.in{max-width:1180px;margin:auto;padding:0 clamp(16px,4vw,40px)}
+h1,h2{font-weight:600;line-height:1.15;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 14px}
+button:hover{border-color:var(--clay)}
+.go{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:600}.go:hover{background:#94401f}
+.x{border-color:transparent;background:none;color:var(--soft);padding:0 8px;font-size:14px;white-space:nowrap}.x:hover{color:var(--btn)}
+input:not([type=radio],[type=checkbox]){width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px}
+:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-block:24px 16px}
+h1{font-size:clamp(30px,5vw,44px);margin-right:auto}
+@media(max-width:480px){header{gap:6px}h1{font-size:24px}header button{padding:0 9px}}
+#msg{flex-basis:100%;margin:0;color:var(--soft);font-size:14px}
+.top{padding-bottom:36px}
+.wk,.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wk{font-size:14px;color:var(--soft);text-align:center;padding-bottom:6px}
+.wk :first-child,.sun .n{color:#b3372a}.wk :last-child,.sat .n{color:#33658f}
+#cal{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.week+.week{border-top:1px solid var(--line)}
+.day{display:block;text-align:left;border:0;border-radius:0;background:none;padding:5px 0;min-height:clamp(66px,12.5vw,112px);vertical-align:top;align-self:stretch;display:flex;flex-direction:column;gap:3px}
+.day+.day{border-left:1px solid var(--line)}
+.day:hover{background:#fbf5f0}.day.sel{background:var(--tint)}
+.day:focus-visible{outline-offset:-3px}
+.n{width:28px;height:28px;margin-left:4px;display:grid;place-items:center;border-radius:50%;font-size:15px;flex:none}
+.out .n{opacity:.45}.today .n{background:var(--btn);color:#fff;font-weight:600}
+.day.hol:not(.today) .n,.r{color:#b3372a}
+.hn{font-size:13px;line-height:17px;padding-left:9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#b3372a;flex:none}.hn.mem{color:var(--soft)}
+#sp h3{font-size:16px;font-weight:600;margin:18px 0 6px}#sl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft)}#sl .r{color:#b3372a}
+#ds{margin:4px 0 0;color:var(--soft)}#ds.r{color:#b3372a}#ds:empty{display:none}
+.c{height:21px;line-height:21px;font-size:13px;padding:0 6px;overflow:hidden;white-space:nowrap;background:var(--k);flex:none}
+.c.s{margin-left:4px;border-radius:5px 0 0 5px}.c.e{margin-right:4px;border-radius:0 5px 5px 0}.c.s.e{border-radius:5px}
+.c.no{visibility:hidden}.more{font-size:13px;line-height:1.2;color:var(--soft);padding-left:8px}
+@media(max-width:599px){.hn{font-size:11px;line-height:14px;padding-left:3px;text-overflow:clip}.hn.mem{height:5px;width:5px;margin-left:16px;padding:0;border-radius:50%;background:#a09b8c;font-size:0}.c{height:7px;font-size:0;padding:0;background:var(--d)}.more{padding-left:5px}}
+.k0{--k:#f3c9b6;--d:#d97757}.k1{--k:#cbdff0;--d:#6a9bcc}.k2{--k:#d5dfc4;--d:#788c5d}.k3{--k:#f0cfdb;--d:#c46686}.k4{--k:#e0dccf;--d:#8c877a}
+h2{font-size:24px}
+dialog{width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;border:0;border-radius:18px;padding:20px;background:var(--bg);color:var(--ink);box-shadow:0 18px 60px #1f1e1b55}
+dialog::backdrop{background:#1f1e1b73}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:12px}.dh h2{outline:0}
+@media(max-width:600px){dialog{margin:auto auto 12px}}
+#agenda{list-style:none;margin:10px 0 18px;padding:0}
+#agenda li{display:grid;grid-template-columns:12px 1fr auto auto;align-items:center;gap:0 8px;padding:6px 0;border-bottom:1px solid var(--line)}
+#agenda i{width:12px;height:12px;border-radius:4px;background:var(--d)}
+#agenda b{font-weight:500;overflow-wrap:anywhere}#agenda small{display:block;color:var(--soft);font-size:14px}
+.empty{color:var(--soft);padding:8px 0}
+#ef{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+#ef>*{grid-column:1/-1}#ef>.h{grid-column:auto}
+#ef label{font-size:14px;color:var(--soft)}
+#ef input[type=date],#ef input[type=time]{padding:0 8px;font-size:16px}
+fieldset{border:0;margin:0;padding:0;display:flex;gap:4px}
+#ef .sw{width:44px;height:44px;display:grid;place-items:center;position:relative}
+.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.sw span{width:28px;height:28px;border-radius:50%;background:var(--d)}
+.sw input:checked+span{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.sw input:focus-visible+span{outline:3px solid var(--clay);outline-offset:6px}
+.btns{display:flex;gap:8px}.btns .go{flex:1}
+#err{color:#a3271b;font-size:14px;margin:0}
+</style>
+<div class="in">
+<header>
+  <h1 id="ttl" aria-live="polite">달력</h1>
+  <button id="prev" aria-label="이전 달">이전</button><button id="now">오늘</button><button id="next" aria-label="다음 달">다음</button>
+  <p id="msg" role="status">저장된 일정을 불러오는 중이에요.</p>
+</header>
+<main class="top">
+  <section aria-label="달력">
+    <div class="wk" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div id="cal"></div>
+    <div id="sp" hidden><h3>이달의 공휴일과 기념일</h3><ul id="sl"></ul></div>
+  </section>
+</main>
+<dialog id="dlg" aria-labelledby="dt">
+    <div class="dh"><h2 id="dt" tabindex="-1" autofocus>선택한 날</h2><button type="button" id="close">닫기</button></div>
+    <p id="ds"></p>
+    <ul id="agenda"></ul>
+    <form id="ef" novalidate>
+      <label>일정<input id="et" maxlength="100" autocomplete="off" placeholder="예: 팀 회의"></label>
+      <label class="h">시작일<input id="es" type="date"></label>
+      <label class="h">종료일<input id="ee" type="date"></label>
+      <label>시간 (비우면 하루 종일)<input id="eh" type="time"></label>
+      <fieldset id="ek"><legend class="sr">색</legend></fieldset>
+      <p id="err" role="alert" hidden></p>
+      <div class="btns"><button class="go" id="esave">일정 추가</button><button type="button" id="ecancel" hidden>취소</button></div>
+    </form>
+</dialog>
+</div>
+
+<style>
+.todo{background:var(--deep);padding-block:36px 90px}
+.hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:16px}.hd h2{font-size:30px}
+#cnt{color:var(--soft);margin-right:auto}
+#tf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#list{list-style:none;margin:12px 0 0;padding:0}
+#list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:center;border-bottom:1px solid #d9d4c5;padding:5px 0}
+#list input[type=checkbox]{width:24px;height:24px;margin:10px;accent-color:var(--btn);cursor:pointer}
+#list label{padding:9px 0;overflow-wrap:anywhere;cursor:pointer}
+.done label span{text-decoration:line-through;color:var(--soft)}
+.ed{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.bk{margin-top:28px;display:flex;gap:6px}
+#toast{position:fixed;width:max-content;left:50%;bottom:18px;translate:-50% 0;background:var(--ink);color:#fff;border-radius:12px;padding:6px 8px 6px 18px;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px)}
+#toast button{background:none;border:0;color:#f3b59c;font-weight:600;white-space:nowrap}
+</style>
+<section class="todo" aria-labelledby="th"><div class="in">
+  <div class="hd"><h2 id="th">해야 할 일</h2><span id="cnt"></span></div>
+  <form id="tf"><input id="tt" aria-label="할 일" maxlength="200" autocomplete="off" placeholder="할 일을 적고 Enter"><button class="go">추가</button></form>
+  <ul id="list"></ul>
+  <div class="bk"><button class="x" id="bo">백업 저장</button><button class="x" id="bi">백업 불러오기</button><input type="file" id="bf" accept=".json,application/json" hidden></div>
+</div></section>
+<style>
+@media(min-width:600px){
+body{display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,36%,420px);min-height:100dvh}
+.todo{padding-block:24px 80px}.todo .in{padding:0 clamp(16px,2.5vw,32px)}.in{width:100%}
+.hd{min-height:44px}.day{min-height:clamp(84px,calc((100dvh - 170px)/5),140px)}
+}
+@media(min-width:600px) and (max-width:959px){
+.in{padding:0 16px}header{gap:6px}h1{font-size:28px}header button{padding:0 9px}.hd h2{font-size:24px}
+.hn{padding-left:4px;text-overflow:clip}.c{padding:0 3px}.c.s{margin-left:2px}.c.e{margin-right:2px}.tm{display:none}
+#list li{grid-template-columns:38px minmax(0,1fr) auto auto}#list input[type=checkbox]{margin:7px}#list .x{padding:0 5px}
+}
+</style>
+<div id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i), W='일월화수목금토', KN=['주황','파랑','초록','분홍','회색'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return key(d)};
+const today=()=>key(new Date());
+const md=k=>{const d=dt(k);return `${d.getMonth()+1}월 ${d.getDate()}일`};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const isDay=k=>/^\d{4}-\d\d-\d\d$/.test(k||'');
+let sel=today(), mon=sel.slice(0,7), editEv=null, editTd=null;
+
+/* 저장소: 서버에서 온 값 위에 아직 저장 중인 값을 덮어 보여 준다 */
+const srv={events:new Map,todos:new Map}, pend={events:new Map,todos:new Map}, chain={};
+let connect; const conn=new Promise(r=>connect=r);
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+const all=t=>{const m=new Map(srv[t]);for(const[i,p]of pend[t])p.v?m.set(i,p.v):m.delete(i);return[...m].map(([id,v])=>({...v,id}))};
+function put(t,id,v){
+  if(v){v={...v};delete v.id}
+  const p={v};pend[t].set(id,p);draw();
+  const k=t+id;
+  chain[k]=(chain[k]||Promise.resolve()).then(async()=>{
+    const c=await conn;if(!c)return;
+    try{
+      const r=c.db.doc(c.base+t+'/'+id);
+      await(v?r.set(v):r.delete());
+      v?srv[t].set(id,v):srv[t].delete(id);
+      if(pend[t].get(id)===p)pend[t].delete(id);
+    }catch(e){
+      if(pend[t].get(id)===p)pend[t].delete(id);
+      say('방금 바꾼 내용을 저장하지 못했어요. 휴대폰 저장 공간을 확인해 주세요.');
+    }
+    draw();
+  });
+}
+/* 이 기기의 브라우저 저장소에 보관한다. 서버로는 아무것도 보내지 않는다 */
+const LS='planner-v1';
+const read=()=>{const o=JSON.parse(localStorage.getItem(LS)||'{}');return{events:o.events||{},todos:o.todos||{}}};
+const write=(t,id,v)=>{const o=read();v?o[t][id]=v:delete o[t][id];localStorage.setItem(LS,JSON.stringify(o))};
+const local={doc:p=>{const[t,id]=p.split('/');return{set:async v=>write(t,id,v),delete:async()=>write(t,id,null)}}};
+const load=()=>{const o=read();for(const t of['events','todos'])srv[t]=new Map(Object.entries(o[t]));draw()};
+function boot(){
+  try{load();say('');connect({db:local,base:''});navigator.storage?.persist?.().catch(()=>{})}
+  catch(e){connect(null);say('이 브라우저에서는 저장할 수 없어요. 시크릿 모드라면 일반 창에서 열어 주세요.')}
+}
+addEventListener('storage',e=>{if(e.key==LS)load()});
+
+/* 공휴일과 기념일. 2026년 5월 개정 「관공서의 공휴일에 관한 규정」 기준.
+   LUN: 2026년부터 해마다 설날, 부처님오신날, 추석의 양력 날짜 */
+const LUN='02-17,05-24,09-25 02-07,05-13,09-15 01-27,05-02,10-03 02-13,05-20,09-22 02-03,05-09,09-12 01-23,05-28,10-01 02-11,05-16,09-19 01-31,05-06,09-08 02-19,05-25,09-27 02-08,05-15,09-16 01-28,05-03,10-04 02-15,05-22,09-24 02-04,05-11,09-13 01-24,04-30,10-02 02-12,05-18,09-21 02-01,05-07,09-10 01-22,05-26,09-28 02-10,05-16,09-17 01-30,05-05,10-05 02-17,05-24,09-25 02-06,05-13,09-15 01-26,05-02,10-04 02-14,05-20,09-22 02-02,05-09,09-11'.split(' ').map(x=>x.split(','));
+const ONCE={'2026-06-03':'지방선거일'}; /* 선거일과 임시공휴일은 여기에 추가 */
+const MEM='2-28 2·28민주운동 기념일|3-3 납세자의 날|3-8 3·8민주의거 기념일|3-15 3·15의거 기념일|3-3w3 상공의 날|3-4w5 서해수호의 날|4-3 4·3희생자 추념일|4-1w5 예비군의 날|4-5 식목일|4-7 보건의 날|4-11 대한민국 임시정부 수립 기념일|4-19 4·19혁명 기념일|4-20 장애인의 날|4-21 과학의 날|4-22 정보통신의 날|4-25 법의 날|4-28 충무공 이순신 탄신일|4-4w5 순직의무군경의 날|5-8 어버이날|5-11 동학농민혁명 기념일|5-15 스승의 날|5-15 세종대왕 나신 날|5-18 5·18민주화운동 기념일|5-21 부부의 날|5-3w1 성년의 날|5-27 우주항공의 날|5-31 바다의 날|6-1 의병의 날|6-5 환경의 날|6-10 6·10민주항쟁 기념일|6-10 6·10만세운동 기념일|6-25 6·25전쟁일|6-28 철도의 날|7-2w3 정보보호의 날|7-14 북한이탈주민의 날|9-7 푸른 하늘의 날|10-1 국군의 날|10-2 노인의 날|10-5 세계 한인의 날|10-8 재향군인의 날|10-15 스포츠의 날|10-16 부마민주항쟁 기념일|10-3w6 문화의 날|10-21 경찰의 날|10-24 국제연합일|10-28 교정의 날|10-29 지방자치 및 균형발전의 날|10-0w2 금융의 날|11-3 학생독립운동 기념일|11-11 농업인의 날|11-17 순국선열의 날|12-3 소비자의 날|12-5 무역의 날|12-27 원자력 안전 및 진흥의 날'.split('|');
+const yc={};
+function year(y){ /* {날짜:{h:[공휴일],m:[기념일]}} */
+  if(yc[y])return yc[y];
+  const O=yc[y]={}, at=k=>O[k]??={h:[],m:[]}, p2=n=>String(n).padStart(2,'0'), lun=LUN[y-2026];
+  if(!lun)return O;
+  const ok={}, hol=(k,n,t)=>{at(k).h.push(n);(ok[k]??=[]).push([n,t])}; /* t: 0 대체 없음, 1 토·일, 2 명절(일요일만) */
+  for(const[d,n,t]of[['01-01','신정',0],['03-01','삼일절',1],['05-01','노동절',1],['05-05','어린이날',1],['06-06','현충일',0],['07-17','제헌절',1],['08-15','광복절',1],['10-03','개천절',1],['10-09','한글날',1],['12-25','성탄절',1],[lun[1],'부처님오신날',1]])hol(y+'-'+d,n,t);
+  for(const[d,n]of[[lun[0],'설날'],[lun[2],'추석']]){const k=y+'-'+d;hol(add(k,-1),n+' 연휴',2);hol(k,n,2);hol(add(k,1),n+' 연휴',2)}
+  for(const k in ONCE)if(k.startsWith(y+'-'))hol(k,ONCE[k],0);
+  for(const k of Object.keys(ok).sort()){
+    const w=dt(k).getDay(), E=ok[k].filter(([,t])=>t);
+    const hit=w==0?E:w==6?E.filter(([,t])=>t==1):ok[k].length>1?E.slice(0,1):[];
+    for(const[n]of hit){
+      let d=add(k,1);while(O[d]?.h.length||dt(d).getDay()%6==0)d=add(d,1);
+      at(d).h.push('대체공휴일('+n.replace(' 연휴','')+')');
+    }
+  }
+  for(const x of MEM){
+    const i=x.indexOf(' '), [,m,a,w]=x.slice(0,i).match(/^(\d+)-(\d+)(?:w(\d))?$/).map(v=>v&&+v);let d=a;
+    if(w!=null){const f=new Date(y,m-1,1).getDay();d=1+(w-f+7)%7+7*((a||1)-1);if(!a){const z=new Date(y,m,0);d=z.getDate()-(z.getDay()-w+7)%7}}
+    at(y+'-'+p2(m)+'-'+p2(d)).m.push(x.slice(i+1));
+  }
+  return O;
+}
+const spec=k=>year(+k.slice(0,4))[k]||{h:[],m:[]};
+
+/* 달력 */
+const evs=()=>all('events').filter(e=>isDay(e.start)).map(e=>({...e,end:isDay(e.end)&&e.end>=e.start?e.end:e.start,k:KN[e.color]?+e.color:0}))
+  .sort((a,b)=>a.start.localeCompare(b.start)||(b.end>b.start)-(a.end>a.start)||(a.time||'').localeCompare(b.time||''));
+function drawCal(){
+  const[y,m]=mon.split('-').map(Number), E=evs(), T=today();
+  $('ttl').textContent=`${y}년 ${m}월`;
+  const first=new Date(y,m-1,1), n=Math.ceil((first.getDay()+new Date(y,m,0).getDate())/7);
+  let k=add(key(first),-first.getDay()), h='';
+  for(let w=0;w<n;w++){
+    const days=Array.from({length:7},(_,i)=>add(k,i)), lanes=[];
+    for(const e of E.filter(e=>e.start<=days[6]&&e.end>=k)){
+      let l=0;while(days.some(d=>d>=e.start&&d<=e.end&&lanes[l]?.[d]))l++;
+      lanes[l]??={};days.forEach(d=>{if(d>=e.start&&d<=e.end)lanes[l][d]=e});
+    }
+    h+='<div class="week">'+days.map((d,i)=>{
+      const sp=spec(d), names=[...sp.h,...sp.m], mine=lanes.map(l=>l[d]), cnt=mine.filter(Boolean).length, vis=mine.slice(0,3);
+      while(vis.length&&!vis.at(-1))vis.pop();
+      const hid=cnt-vis.filter(Boolean).length;
+      return `<button class="day${i?i==6?' sat':'':' sun'}${d.slice(0,7)!=mon?' out':''}${d==T?' today':''}${d==sel?' sel':''}${sp.h.length?' hol':''}" data-d="${d}" aria-pressed="${d==sel}" aria-label="${md(d)} ${W[i]}요일${d==T?', 오늘':''}${names.map(n=>', '+n).join('')}, 일정 ${cnt}개"><span class="n">${+d.slice(8)}</span>${names.length?`<span class="hn${sp.h.length?'':' mem'}">${esc(sp.h.length?sp.h[0].replace(/^대체공휴일.*/,'대체휴일'):names[0])}</span>`:''}`+
+      vis.map(e=>{if(!e)return'<span class="c no"></span>';const s=d==e.start,z=d==e.end;
+        return `<span class="c k${e.k}${s?' s':''}${z?' e':''}">${s&&e.time?`<span class="tm">${esc(e.time)} </span>`:''}${s||!i?esc(e.title):''}</span>`}).join('')+
+      (hid>0?`<span class="more">+${hid}</span>`:'')+'</button>'}).join('')+'</div>';
+    k=add(k,7);
+  }
+  keep($('cal'),h);
+  const Y=year(y), M=Object.keys(Y).filter(d=>d.startsWith(mon)).sort();
+  $('sp').hidden=!M.length;
+  $('sl').innerHTML=M.flatMap(d=>[...Y[d].h.map(n=>[d,n,1]),...Y[d].m.map(n=>[d,n])]).map(([d,n,h])=>`<li${h?' class="r"':''}><b>${+d.slice(8)}일</b> ${esc(n)}</li>`).join('');
+}
+function keep(box,h){ /* 다시 그려도 키보드 위치를 유지 */
+  const a=document.activeElement, q=box.contains(a)&&(a.dataset.d?`[data-d="${a.dataset.d}"]`:a.dataset.a?`[data-id="${a.dataset.id}"][data-a="${a.dataset.a}"]`:'');
+  if(box._h===h)return;box._h=h;box.innerHTML=h;if(q)box.querySelector(q)?.focus();
+}
+function drawDay(){
+  $('dt').textContent=`${md(sel)} ${W[dt(sel).getDay()]}요일`;
+  const sp=spec(sel);$('ds').textContent=[...sp.h,...sp.m].join(', ');$('ds').className=sp.h.length?'r':'';
+  const L=evs().filter(e=>e.start<=sel&&e.end>=sel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  keep($('agenda'),L.map(e=>`<li class="k${e.k}"><i></i><div><b>${esc(e.title)}</b><small>${e.time?esc(e.time):'하루 종일'}${e.end>e.start?`, ${md(e.start)}부터 ${md(e.end)}까지`:''}</small></div><button class="x" data-a="e" data-id="${esc(e.id)}">수정</button><button class="x" data-a="d" data-id="${esc(e.id)}">삭제</button></li>`).join('')||'<li class="empty" style="display:block">아직 일정이 없어요.</li>');
+}
+function pick(d,focus){sel=d;mon=d.slice(0,7);if(!editEv){$('es').value=$('ee').value=d}draw();if(focus)$('cal').querySelector(`[data-d="${d}"]`)?.focus()}
+function formReset(){editEv=null;$('et').value=$('eh').value='';$('es').value=$('ee').value=sel;$('err').hidden=true;formMode()}
+function formMode(){$('esave').textContent=editEv?'수정 저장':'일정 추가';$('ecancel').hidden=!editEv}
+$('ek').insertAdjacentHTML('beforeend',KN.map((n,i)=>`<label class="sw k${i}"><input type="radio" name="k" id="k${i}" value="${i}" aria-label="${n}"${i?'':' checked'}><span></span></label>`).join(''));
+const dlg=$('dlg');
+function open(){$('err').hidden=true;dlg.showModal();if(matchMedia('(pointer:fine)').matches)$('et').focus()}
+$('close').onclick=()=>dlg.close();
+dlg.onclick=e=>{if(e.target!=dlg||$('et').value.trim())return;const b=dlg.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dlg.close()};
+dlg.onclose=()=>{document.body.append($('toast'));formReset();$('cal').querySelector(`[data-d="${sel}"]`)?.focus({preventScroll:true})};
+$('cal').onclick=e=>{const b=e.target.closest('.day');if(b){pick(b.dataset.d);open()}};
+$('cal').onkeydown=e=>{const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key],b=e.target.closest('.day');if(n&&b){e.preventDefault();pick(add(b.dataset.d,n),true)}};
+const move=n=>{const[y,m]=mon.split('-').map(Number);mon=key(new Date(y,m-1+n,1)).slice(0,7);draw()};
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('now').onclick=()=>pick(today());
+let lastS='';
+$('es').onfocus=()=>lastS=$('es').value;
+$('es').onchange=()=>{const v=$('es').value;if(v&&(!$('ee').value||$('ee').value==lastS||$('ee').value<v))$('ee').value=v;lastS=v};
+$('ef').onsubmit=e=>{
+  e.preventDefault();
+  const title=$('et').value.trim(), start=$('es').value, end=$('ee').value||start;
+  const er=!title?['일정 이름을 적어 주세요.','et']:!isDay(start)?['시작일을 골라 주세요.','es']:end<start?['종료일이 시작일보다 빨라요.','ee']:null;
+  $('err').hidden=!er;if(er){$('err').textContent=er[0];$(er[1]).focus();return}
+  put('events',editEv||uid(),{title,start,end,time:$('eh').value,color:+$('ef').elements.k.value});
+  sel=start;mon=start.slice(0,7);dlg.close();draw();
+};
+$('ecancel').onclick=formReset;
+$('agenda').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const v=evs().find(x=>x.id==b.dataset.id);if(!v)return;
+  if(b.dataset.a=='d'){const o=all('events').find(x=>x.id==v.id);if(editEv==v.id)formReset();put('events',v.id,null);return toast('일정을 삭제했어요.',()=>put('events',o.id,o))}
+  editEv=v.id;$('et').value=v.title;$('es').value=v.start;$('ee').value=v.end;$('eh').value=v.time||'';$('k'+v.k).checked=true;$('err').hidden=true;formMode();$('et').focus();
+};
+
+/* 할 일 */
+const tds=()=>all('todos').filter(t=>!t.done).sort((a,b)=>(a.at||0)-(b.at||0));
+function drawTodo(){
+  const L=tds();
+  $('cnt').textContent=L.length?`${L.length}개 남음`:'';
+  if(editTd&&$('list').querySelector('.ed')&&L.some(t=>t.id==editTd))return; /* 수정 중인 칸은 건드리지 않음 */
+  keep($('list'),L.map(t=>t.id==editTd?`<li><form class="ed"><input name="t" id="edt" aria-label="할 일 수정" maxlength="200" value="${esc(t.text)}"><button class="go">저장</button></form></li>`:
+  `<li><input type="checkbox" id="c-${esc(t.id)}" data-a="c" data-id="${esc(t.id)}"><label for="c-${esc(t.id)}"><span>${esc(t.text)}</span></label><button class="x" data-a="e" data-id="${esc(t.id)}">수정</button><button class="x" data-a="d" data-id="${esc(t.id)}">삭제</button></li>`).join('')||
+  `<li class="empty" style="display:block">할 일이 없어요. 위에 적어 보세요.</li>`);
+}
+$('tf').onsubmit=e=>{e.preventDefault();const text=$('tt').value.trim();if(!text)return $('tt').focus();
+  put('todos',uid(),{text,done:false,at:Date.now()});$('tt').value='';$('tt').focus()};
+$('list').addEventListener('change',e=>{
+  if(e.target.dataset.a!='c')return;const t=tds().find(x=>x.id==e.target.dataset.id);if(!t)return;
+  e.target.disabled=true;e.target.closest('li').className='done'; /* 체크 표시를 잠깐 보여 준 뒤 삭제 */
+  setTimeout(()=>{put('todos',t.id,null);toast('끝낸 일을 지웠어요.',()=>put('todos',t.id,t))},350);
+});
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const t=tds().find(x=>x.id==b.dataset.id);if(!t)return;
+  if(b.dataset.a=='d'){put('todos',t.id,null);return toast('할 일을 삭제했어요.',()=>put('todos',t.id,t))}
+  editTd=t.id;$('list')._h='';$('list').innerHTML='';draw();$('edt')?.focus();
+});
+const endEd=()=>{editTd=null;$('list')._h='';$('list').innerHTML='';draw()};
+$('list').addEventListener('submit',e=>{e.preventDefault();const t=tds().find(x=>x.id==editTd),text=$('edt').value.trim();if(!text)return $('edt').focus();endEd();if(t)put('todos',t.id,{...t,text})});
+$('list').addEventListener('keydown',e=>{if(e.key=='Escape'&&editTd)endEd()});
+
+let tt;
+function toast(s,undo){const b=$('toast');(dlg.open?dlg:document.body).append(b);b.firstChild.textContent=s;b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,7000);b.lastChild.onclick=()=>{b.hidden=true;undo()}}
+function draw(){drawCal();drawDay();drawTodo()}
+let seen=today();
+const roll=()=>{const n=today();if(n!=seen){if(sel==seen&&!dlg.open)pick(n);seen=n;draw()}};
+document.addEventListener('visibilitychange',roll);setInterval(roll,60000);
+
+/* 백업 */
+$('bo').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(read(),null,1)],{type:'application/json'}));
+  a.download='planner-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);
+};
+$('bi').onclick=()=>$('bf').click();
+$('bf').onchange=async()=>{
+  const f=$('bf').files[0];$('bf').value='';if(!f)return;
+  try{
+    const o=JSON.parse(await f.text());let n=0;
+    for(const[id,v]of Object.entries(o.events||{}))if(v&&typeof v.title=='string'&&isDay(v.start)){put('events',id,v);n++}
+    for(const[id,v]of Object.entries(o.todos||{}))if(v&&typeof v.text=='string'){put('todos',id,v);n++}
+    say(n?`백업에서 ${n}개를 불러왔어요.`:'이 파일에는 불러올 내용이 없어요.');
+  }catch(e){say('백업 파일을 읽지 못했어요. 이 앱에서 만든 .json 파일인지 확인해 주세요.')}
+};
+
+$('es').value=$('ee').value=sel;
+formMode();draw();boot();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
