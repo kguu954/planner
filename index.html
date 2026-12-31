@@ -34,6 +34,7 @@ input:not([type=radio],[type=checkbox]){width:100%;height:44px;border:1px solid 
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-block:24px 16px}
 h1{font-size:clamp(30px,5vw,44px);margin-right:auto}
 @media(max-width:480px){header{gap:6px}h1{font-size:24px}header button{padding:0 9px}}
+#ins{flex-basis:100%}#how{flex-basis:100%;margin:0;background:var(--tint);border-radius:10px;padding:12px 14px}
 #msg{flex-basis:100%;margin:0;color:var(--soft);font-size:14px}
 .top{padding-bottom:36px}
 .wk,.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -83,6 +84,8 @@ fieldset{border:0;margin:0;padding:0;display:flex;gap:4px}
 <header>
   <h1 id="ttl" aria-live="polite">달력</h1>
   <button id="prev" aria-label="이전 달">이전</button><button id="now">오늘</button><button id="next" aria-label="다음 달">다음</button>
+  <button class="go" id="ins" hidden>앱으로 설치하기</button>
+  <p id="how" role="status" hidden></p>
   <p id="msg" role="status">저장된 일정을 불러오는 중이에요.</p>
 </header>
 <main class="top">
@@ -343,6 +346,24 @@ $('bf').onchange=async()=>{
 
 $('es').value=$('ee').value=sel;
 formMode();draw();boot();
+/* 설치 버튼: 브라우저가 설치 창을 지원하면 바로 띄우고, 아니면 방법을 알려 준다 */
+let ask=null;
+const app=matchMedia('(display-mode: standalone)');
+const showIns=()=>{$('ins').hidden=app.matches||navigator.standalone===true;if($('ins').hidden)$('how').hidden=true};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('how').hidden=true;showIns()});
+addEventListener('appinstalled',()=>{ask=null;$('ins').hidden=true;$('how').hidden=false;$('how').textContent='설치했어요. 이제 홈 화면이나 앱 목록의 "일정관리" 아이콘으로 열어 주세요.'});
+app.addEventListener?.('change',showIns);
+$('ins').onclick=async()=>{
+  if(ask){const e=ask;ask=null;e.prompt();await e.userChoice;return}
+  const u=navigator.userAgent;
+  $('how').textContent=/; wv\)|KAKAOTALK|NAVER|Instagram|FBAN|FBAV/i.test(u)?'지금은 다른 앱 안에서 열려 있어서 설치할 수 없어요. 크롬 앱을 열고 주소창에 '+location.host+location.pathname+' 를 입력해 주세요.'
+    :/SamsungBrowser/i.test(u)?'삼성 인터넷에서는 아래쪽 메뉴(≡)에서 "현재 페이지 추가"를 누르고 "홈 화면"을 골라 주세요.'
+    :/iPhone|iPad/i.test(u)?'공유 버튼을 누르고 "홈 화면에 추가"를 골라 주세요.'
+    :/Android/i.test(u)?'크롬 오른쪽 위 ⋮ 메뉴에서 "홈 화면에 추가"를 눌러 주세요. 이미 설치했다면 앱 목록에서 "일정관리"를 찾아보세요.'
+    :'휴대폰 크롬에서 이 주소를 열면 설치할 수 있어요. 컴퓨터 크롬에서는 주소창 오른쪽의 설치 아이콘을 눌러 주세요.';
+  $('how').hidden=false;
+};
+showIns();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
